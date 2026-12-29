@@ -1,0 +1,8 @@
+# notes for the maintainer of ponomar.net, not part of the API
+/TODO.md
+/diff.txt
+*.bak
+*.bak-*
+*~
+*.pid
+*.log

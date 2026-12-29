@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API «Пономаря»: православный календарь на Вашем сайте</title>
+<meta name="description" content="Как одной строкой разместить на своём сайте православный церковный календарь и как получать календарь, пасхалию и Священное Писание в формате JSON.">
+<link rel="alternate" hreflang="en" href="https://api.ponomar.net/">
+<link rel="alternate" hreflang="ru" href="https://api.ponomar.net/ru">
+<style>
+:root { --kinovar: #cc0803; --ink: #1e1c1a; --ink-2: #5c5852; --paper: #fff; --stone: #eef0eb; --rule: #d8dbd3; --binding: #1f3a32; --gilt: #a98236; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--stone); color: var(--ink); font: 16px/1.55 Arial, Verdana, Helvetica, sans-serif; }
+header { background: var(--binding); color: #f2efe6; border-bottom: 3px solid var(--gilt); }
+header div, main { max-width: 56rem; margin: 0 auto; padding: .8rem 1rem; }
+header div { display: flex; gap: 1rem; }
+header a { color: inherit; text-decoration: none; }
+header .lang { margin-left: auto; text-decoration: underline; }
+main { padding-bottom: 3rem; }
+h1 { font-size: 2.1rem; line-height: 1.15; margin: 1.5rem 0 .5rem; }
+h2 { font-size: 1.25rem; margin: 2.5rem 0 .5rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+code, pre { font: .88rem/1.5 ui-monospace, Consolas, Menlo, monospace; }
+p code, td code, li code { background: var(--paper); padding: .05em .3em; border-radius: 3px; }
+pre { background: var(--paper); border: 1px solid var(--rule); border-left: 3px solid var(--kinovar); padding: .8rem 1rem; overflow-x: auto; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; background: var(--paper); width: 100%; font-size: .92rem; }
+th, td { text-align: left; vertical-align: top; padding: .45rem .7rem; border: 1px solid var(--rule); }
+td:first-child { white-space: nowrap; }
+.lede { color: var(--ink-2); max-width: 44rem; }
+a { color: var(--binding); text-underline-offset: 3px; }
+.toc { columns: 2 16rem; padding-left: 1.2rem; }
+h2 { scroll-margin-top: 1rem; }
+h3 { font-size: 1.05rem; margin: 1.5rem 0 .3rem; }
+dt { font-weight: bold; margin-top: 1rem; }
+dd { margin: 0; }
+.legal { font-size: .88rem; color: var(--ink-2); }
+.live, #today { background: var(--paper); border: 1px solid var(--rule); border-top: 3px solid var(--kinovar); padding: 1rem 1.25rem; }
+</style>
+</head>
+<body>
+<header><div><a href="https://ponomar.net/"><b>Пономарь</b></a> <span>API</span> <a class="lang" href="/" lang="en" hreflang="en">English</a></div></header>
+<main>
+<h1>API «Пономаря»</h1>
+<p class="lede">Разместите на своём сайте православный календарь: святых дня, устав о посте, чтения из Священного Писания и икону дня, на шести языках. Достаточно одной строки, и это бесплатно. Программистам те же данные, а также пасхалия и Священное Писание доступны в формате JSON.</p>
+<ul class="toc">
+<li><a href="#simple">Календарь одной строкой</a></li>
+<li><a href="#languages">Языки</a></li>
+<li><a href="#parts">Выбор частей</a></li>
+<li><a href="#options">Дата и часовой пояс</a></li>
+<li><a href="#style">Внешний вид</a></li>
+<li><a href="#program">Своя программа</a></li>
+<li><a href="#moving">Переход с julian.cgi</a></li>
+<li><a href="#questions">Вопросы и ответы</a></li>
+<li><a href="#day">Справочник: день календаря</a></li>
+<li><a href="#paschalion">Справочник: пасхалия</a></li>
+<li><a href="#scripture">Справочник: Священное Писание</a></li>
+<li><a href="#terms">Условия</a></li>
+</ul>
+
+<h2 id="simple">Календарь одной строкой</h2>
+<p>Вставьте эту строку в то место страницы, где должен быть календарь:</p>
+<pre>&lt;script async src="https://api.ponomar.net/calendar.js" data-lang="ru"&gt;&lt;/script&gt;</pre>
+<p>Результат:</p>
+<div class="live" data-ponomar="all" data-lang="ru">Для календаря нужен JavaScript.</div>
+<p>Календарь сам меняется каждый день, по часам посетителя. Имена святых ведут к их житиям, а чтения — к тексту.</p>
+<p><b>В WordPress и других конструкторах сайтов</b> добавьте блок для произвольного HTML (в WordPress он называется «Произвольный HTML») и вставьте строку туда. Если при сохранении строка исчезает, значит, Ваша учётная запись или тариф не допускает скриптов; обратитесь к администратору сайта.</p>
+
+<h2 id="languages">Языки</h2>
+<p>Язык задаётся в <code>data-lang</code>. Без этого параметра календарь берёт язык страницы, <code>&lt;html lang="…"&gt;</code>, а если такого языка у него нет — английский.</p>
+<div class="scroll"><table>
+<tr><th>data-lang</th><th>Язык</th></tr>
+<tr><td>ru</td><td>русский</td></tr>
+<tr><td>en</td><td>английский</td></tr>
+<tr><td>fr</td><td>французский</td></tr>
+<tr><td>el</td><td>греческий (устав о посте пока на английском)</td></tr>
+<tr><td>zh-Hans</td><td>китайский, упрощённое письмо</td></tr>
+<tr><td>zh-Hant</td><td>китайский, традиционное письмо</td></tr>
+</table></div>
+
+<h2 id="parts">Выбор частей</h2>
+<p>Чтобы показать только некоторые части или разместить их в разных местах, отметьте эти места с помощью <code>data-ponomar</code> и один раз добавьте скрипт в любом месте страницы:</p>
+<pre>&lt;h3&gt;Сегодня&lt;/h3&gt;
+&lt;div data-ponomar="date feast"&gt;&lt;/div&gt;
+
+&lt;h3&gt;Чтения&lt;/h3&gt;
+&lt;div data-ponomar="readings"&gt;&lt;/div&gt;
+
+&lt;script async src="https://api.ponomar.net/calendar.js" data-lang="ru"&gt;&lt;/script&gt;</pre>
+<div class="scroll"><table>
+<tr><th>Часть</th><th>Сегодня</th></tr>
+<tr><td>date</td><td data-ponomar="date" data-lang="ru"></td></tr>
+<tr><td>feast</td><td data-ponomar="feast" data-lang="ru"></td></tr>
+<tr><td>saints</td><td data-ponomar="saints" data-lang="ru"></td></tr>
+<tr><td>fasting</td><td data-ponomar="fasting" data-lang="ru"></td></tr>
+<tr><td>readings</td><td data-ponomar="readings" data-lang="ru"></td></tr>
+<tr><td>icon</td><td data-ponomar="icon" data-lang="ru"></td></tr>
+<tr><td>credit</td><td data-ponomar="credit" data-lang="ru"></td></tr>
+</table></div>
+<p>В одном месте может быть несколько частей, в том порядке, в каком Вы их напишете. <code>all</code> означает всё, кроме иконы, поэтому <code>data-ponomar="icon all"</code> показывает всё. То, что Вы поместите внутрь элемента, например ссылку на календарь, останется на месте, если календарь не загрузится.</p>
+<p>Перед именами стоят знаки Типикона: <span class="ponomar-sign ponomar-red">&#x1F540;</span> великий праздник, <span class="ponomar-sign ponomar-red">&#x1F541;</span> бдение, <span class="ponomar-sign ponomar-red">&#x1F542;</span> полиелей, <span class="ponomar-sign ponomar-red">&#x1F543;</span> славословие, <span class="ponomar-sign">&#x1F543;</span> шестеричная служба, ✺ служба без знака в Типиконе.</p>
+
+<h2 id="options">Дата и часовой пояс</h2>
+<p>Эти параметры, как и <code>data-lang</code>, можно указать в самом скрипте, тогда они действуют для всей страницы, или в отдельном элементе с <code>data-ponomar</code>.</p>
+<div class="scroll"><table>
+<tr><th>Параметр</th><th>Значение</th></tr>
+<tr><td>data-tz</td><td>Дата в указанном часовом поясе, а не в поясе посетителя, например по времени Вашего храма: <code>data-tz="Europe/Moscow"</code></td></tr>
+<tr><td>data-date</td><td>Указанный день вместо сегодняшнего: <code>data-date="2026-04-12"</code></td></tr>
+<tr><td>data-calendar</td><td><code>julian</code>, если дата в <code>data-date</code> дана по старому стилю</td></tr>
+<tr><td>data-year</td><td><code>creation</code>, чтобы добавить к дате год от сотворения мира: <span data-ponomar="date" data-year="creation" data-lang="ru"></span>. Этот год начинается 1 сентября по старому стилю.</td></tr>
+</table></div>
+
+<h2 id="style">Внешний вид</h2>
+<p>Календарь берёт шрифт и цвета Вашей страницы. Чтобы изменить его вид, используйте в своём CSS классы: <code>ponomar-calendar</code> (календарь, вставленный одной строкой), <code>ponomar-date</code>, <code>ponomar-feast</code>, <code>ponomar-saints</code>, <code>ponomar-fasting</code>, <code>ponomar-readings</code>, <code>ponomar-icon</code>, <code>ponomar-credit</code> и <code>ponomar-sign</code> для знаков. Если в элементе только одна часть, класса для неё нет; задайте свой.</p>
+<pre>.ponomar-calendar { border: 1px solid #ccc; padding: 1em; }
+.ponomar-credit { display: none; }</pre>
+<p>Если на Вашем сайте действует Content Security Policy, разрешите <code>https://api.ponomar.net</code> в <code>script-src</code>, <code>connect-src</code>, <code>img-src</code> и <code>font-src</code>, а в <code>style-src</code> — встроенные стили.</p>
+
+<h2 id="program">Своя программа</h2>
+<p>Если нужна полная свобода, запросите у API данные и постройте страницу сами. API отвечает в формате JSON, не требует ключа и доступен с любого сайта и из любой программы. Этот пример показывает святых и чтения на сегодня:</p>
+<div id="today" aria-live="polite">…</div>
+<pre id="code"></pre>
+<p>Все поля описаны ниже, в справочнике, а для программ, которые читают формат OpenAPI, — в файле <a href="openapi.json">openapi.json</a> (на английском).</p>
+
+<h2 id="moving">Переход с julian.cgi</h2>
+<p>Эта служба заменяет прежний «Месяцеслов на Вашем сайте», скрипт <code>julian.cgi</code>. Если Вы им пользуетесь, просим перейти на новый. CGI-скрипт <code>julian.cgi</code> будет отключён 1 марта 2027 года. Новый скрипт не использует <code>document.write</code>, поэтому не задерживает загрузку страницы, и показывает дату посетителя, а не сервера.</p>
+<div class="scroll"><table>
+<tr><th>Было</th><th>Стало</th></tr>
+<tr><td>julian.cgi?mode=simple</td><td><a href="#simple">Одна строка</a></td></tr>
+<tr><td>LS=0, 1, 2, 3, 5, 6</td><td><code>data-lang</code>: <code>en</code>, <code>fr</code>, <code>el</code>, <code>ru</code>, <code>zh-Hans</code>, <code>zh-Hant</code></td></tr>
+<tr><td>timeshift=…</td><td><code>data-tz</code>; обычно не нужен</td></tr>
+<tr><td>y=…&amp;m=…&amp;d=…</td><td><code>data-date</code> вместе с <code>data-calendar="julian"</code></td></tr>
+<tr><td>printDateDefault(), printDateNS()</td><td><code>data-ponomar="date"</code>, а для года от сотворения мира — ещё <code>data-year="creation"</code></td></tr>
+<tr><td>printPaschalCycle()</td><td><code>data-ponomar="feast"</code></td></tr>
+<tr><td>printSaints()</td><td><code>data-ponomar="saints"</code></td></tr>
+<tr><td>printReadings()</td><td><code>data-ponomar="readings"</code></td></tr>
+<tr><td>printIcon()</td><td><code>data-ponomar="icon"</code></td></tr>
+<tr><td>doSaintsLink()</td><td>Обычная ссылка на <code>https://ponomar.net/menologion.html</code></td></tr>
+</table></div>
+<p>Если Вы пользовались переменными, берите их из ответа на запрос <code>/v1/day/today</code>, который здесь назван <code>day</code>:</p>
+<div class="scroll"><table>
+<tr><th>Переменная</th><th>Поле</th></tr>
+<tr><td>old_calendar</td><td><code>day.date.display.julian</code></td></tr>
+<tr><td>new_calendar</td><td><code>day.date.display.gregorian</code></td></tr>
+<tr><td>x_year, n_month, n_day</td><td>Части <code>day.date.julian</code>, например <code>"2026-12-13"</code>: <code>const [year, month, dayOfMonth] = day.date.julian.split("-").map(Number)</code>. Это числа, с ними можно производить вычисления. Январь — 1.</td></tr>
+<tr><td>ad_creatio</td><td><code>day.date.year_am</code></td></tr>
+<tr><td>w_day</td><td><code>day.date.display.weekday</code></td></tr>
+<tr><td>m_saints</td><td><code>day.commemorations</code>, где <code>cycle</code> равно <code>"fixed"</code></td></tr>
+<tr><td>paschalcycle</td><td><code>day.commemorations</code>, где <code>cycle</code> равно <code>"movable"</code>, и <code>day.tone</code></td></tr>
+<tr><td>readings</td><td><code>day.readings</code></td></tr>
+<tr><td>fastinfo</td><td><code>day.fasting.name</code></td></tr>
+<tr><td>iconpath</td><td><code>day.icon</code></td></tr>
+</table></div>
+
+<h2 id="questions">Вопросы и ответы</h2>
+<dl>
+<dt>Есть ли календарь по новому стилю?</dt>
+<dd>Нет. В настоящее время поддерживаются только святые и чтения по юлианскому календарю (по старому стилю). Параметр <code>calendar</code> указывает только, как записана дата.</dd>
+<dt>Нужно ли платить или регистрироваться?</dt>
+<dd>Нет.</dd>
+<dt>Нужно ли устанавливать шрифт для знаков Типикона?</dt>
+<dd>Нет, скрипт загружает их сам. Они взяты из шрифта «Пономарь» (Ponomar), который есть в <a href="https://fonts.google.com/specimen/Ponomar">Google Fonts</a> и на странице <a href="https://sci.ponomar.net/fonts.html">наших шрифтов</a>. Прежний шрифт Ponomar Unicode больше не поддерживается.</dd>
+<dt>Следит ли календарь за посетителями?</dt>
+<dd>Календарь не использует cookie и не собирает статистику. Как и при загрузке любых данных с чужого сайта, наш сервер вместе с запросом получает IP-адрес посетителя. Ссылки в календаре ведут на ponomar.net, где статистика посещений ведётся.</dd>
+<dt>Можно ли получить исходные данные?</dt>
+<dd>Да, файлы XML находятся в <a href="https://github.com/typiconman/ponomar/">репозитории на GitHub</a> и распространяются на условиях GNU General Public License.</dd>
+<dt>Я нашёл ошибку, или не хватает святого либо какой-то возможности.</dt>
+<dd>Пожалуйста, <a href="https://ponomar.net/mailme.html">напишите нам</a>. Нам не хватает рук, а большая часть работы не требует умения программировать, так что будем очень рады помощи.</dd>
+</dl>
+
+<h2 id="day">Справочник: день календаря</h2>
+<pre>GET <a href="/v1/day/today?lang=ru">/v1/day/today?lang=ru</a>
+GET <a href="/v1/day/2026-12-25?lang=ru">/v1/day/2026-12-25?lang=ru</a>
+GET <a href="/v1/day/2026-12-12?calendar=julian&amp;lang=ru">/v1/day/2026-12-12?calendar=julian&amp;lang=ru</a></pre>
+<div class="scroll"><table>
+<tr><th>Параметр</th><th>Значение</th></tr>
+<tr><td>date</td><td><code>YYYY-MM-DD</code> (год, месяц, день), <code>+YYYYYY-MM-DD</code> для годов после 9999 или <code>today</code> (сегодня). Годы с 34 по 99999.</td></tr>
+<tr><td>calendar</td><td>По какому календарю записана дата: <code>gregorian</code> (григорианский, по умолчанию) или <code>julian</code> (юлианский). В ответе всегда есть обе даты. Святые и чтения даны по юлианскому церковному календарю.</td></tr>
+<tr><td>lang</td><td><code>en</code> (по умолчанию), <code>ru</code>, <code>fr</code>, <code>el</code>, <code>zh-Hans</code>, <code>zh-Hant</code></td></tr>
+<tr><td>tz</td><td>Для <code>today</code>: часовой пояс, например <code>Europe/Moscow</code>. По умолчанию UTC.</td></tr>
+</table></div>
+<p>В ответе есть дата по обоим календарям, расстояние от Пасхи, глас, устав о посте, памяти дня с их знаком и иконами и чтения из Священного Писания. Имена даны простым текстом; если в имени есть разметка, в <code>name_html</code> оно дано в виде безопасного HTML. <code>life_url</code> у святого и <code>url</code> у чтения — страницы, на которые можно ссылаться.</p>
+<p><strong>Даты в прошлом:</strong> API применяет ко всем годам нынешние месяцеслов, Типикон, порядок чтений и пасхалию. Для далёкого года ответ показывает, что получилось бы по сегодняшним правилам, а не то, что действительно совершалось тогда. Григорианские даты до 15 октября 1582 г. продолжены в прошлое условно.</p>
+<p><strong>Годы после 9999:</strong> год пишется со знаком плюс и шестью цифрами, например <a href="/v1/day/+010000-03-13?lang=ru">/v1/day/+010000-03-13?lang=ru</a>. В ответах используется та же запись (расширенный формат ISO 8601). JavaScript понимает её сам: <code>new Date("+010000-03-13")</code>. В некоторых языках, например в Python, стандартный тип даты кончается 9999 годом; в них пользуйтесь полем <code>date.jdn</code>, номером юлианского дня. Последние недели 9999 года по одному календарю могут приходиться на 10000 год по другому.</p>
+<p>У памяти могут быть также <code>tradition</code> (<code>greek</code>, <code>russian</code> или <code>roman</code>, если её нет в общем месяцеслове), <code>info</code> с датой и местом кончины и <code>life_languages</code> — языки, на которых есть житие. У каждого чтения есть название службы, <code>service_name</code>, а в <code>occasion</code> сказано, чьё оно: святого, праздника или дня, с которого чтение перенесено. У воскресных Евангелий на утрене есть <code>matins_gospel</code>, от 1 до 11.</p>
+<div class="scroll"><table>
+<tr><th>rank</th><th>Служба</th></tr>
+<tr><td>0, 1</td><td>Без знака в Типиконе</td></tr><tr><td>2</td><td>Шестеричная</td></tr><tr><td>3</td><td>Славословная</td></tr><tr><td>4</td><td>Полиелейная</td></tr><tr><td>5</td><td>Бденная</td></tr><tr><td>6–8</td><td>Великий праздник</td></tr>
+</table></div>
+
+<h2 id="month">Справочник: месяц</h2>
+<pre>GET <a href="/v1/month/2026-12">/v1/month/2026-12</a>
+GET <a href="/v1/month/2026-12?calendar=julian&amp;lang=ru">/v1/month/2026-12?calendar=julian&amp;lang=ru</a></pre>
+<p>Для календарной сетки: все дни месяца по любому из двух календарей, с обеими датами, днём недели (0 — воскресенье), правилом поста, названием и рангом главной памяти. Это намного быстрее, чем запрашивать каждый день. Параметры <code>calendar</code> и <code>lang</code> — те же, что выше.</p>
+
+<h2 id="saints">Справочник: жития святых</h2>
+<pre>GET <a href="/v1/saints/3111">/v1/saints/3111</a>
+GET <a href="/v1/saints/3111?lang=ru">/v1/saints/3111?lang=ru</a></pre>
+<p>Номер — это <code>id</code> памяти из ответа <code>/v1/day</code>. Храните его как текст: он может начинаться с нуля. В ответе есть имя (<code>name_language</code> указывает его язык, если на запрошенном языке имени нет), иконы (<code>icons</code>) и <code>lives</code> — список, часто пустой; у каждого жития есть <code>html</code> и иногда <code>source</code> (источник) и <code>translator</code> (переводчик). Пожалуйста, показывайте их вместе с текстом. В HTML только простые теги и ссылки, его можно безопасно вставлять в страницу. <code>life_languages</code> — языки, на которых есть житие.</p>
+
+<h2 id="paschalion">Справочник: пасхалия</h2>
+<pre>GET <a href="/v1/paschalion?start=2026">/v1/paschalion?start=2026</a>
+GET <a href="/v1/paschalion?start=2026&amp;stop=2051">/v1/paschalion?start=2026&amp;stop=2051</a></pre>
+<p>Годы с 34 по 99999, не более 100 за один запрос; без <code>stop</code> — один год. Здесь годы пишутся обычными числами, без плюса и нулей. У каждого элемента <code>years</code> есть следующие поля; все даты даны как <code>julian</code> (по старому стилю) и <code>gregorian</code> (по новому), в той же записи, что и выше.</p>
+<div class="scroll"><table>
+<tr><th>Поле</th><th>Значение</th></tr>
+<tr><td>year, year_am</td><td>Год от Рождества Христова и год от сотворения мира, на который приходится Пасха. (В <code>/v1/day</code> значение <code>year_am</code> меняется в сентябре.)</td></tr>
+<tr><td>pascha</td><td>Православная Пасха, по александрийской пасхалии</td></tr>
+<tr><td>feasts</td><td>Неделя о мытаре и фарисее, Прощёное воскресенье, Вход Господень в Иерусалим, Вознесение, Пятидесятница</td></tr>
+<tr><td>apostles_fast_days</td><td>Продолжительность Петрова поста в днях</td></tr>
+<tr><td>typicon</td><td>Как в таблице в конце Типикона: индикт, круг солнцу, вруцелето, круг луне, основание, епакта и ключ границ. Епакта, несмотря на название, — это дата пасхального полнолуния по коптскому календарю. До 313 г. — <code>null</code>.</td></tr>
+<tr><td>astronomical</td><td>Весеннее равноденствие, первое полнолуние после него, астрономическая Пасха (воскресенье после этого полнолуния), григорианская Пасха (до 1583 г. — <code>null</code>) и иудейская Пасха. С 1923 г. для астрономической Пасхи дана также дата по новоюлианскому календарю (календарю Миланковича). <code>time</code> — местное среднее солнечное время в Иерусалиме. Вне 1000–3000 гг. — <code>null</code>. Для далёкого будущего это время ненадёжно, потому что вращение Земли нельзя предсказать точно.</td></tr>
+</table></div>
+
+<h2 id="scripture">Справочник: Священное Писание</h2>
+<pre>GET <a href="/v1/bible/versions">/v1/bible/versions</a>
+GET <a href="/v1/bible/books?version=cu/bible/elis">/v1/bible/books?version=cu/bible/elis</a>
+GET <a href="/v1/bible/passage?version=cu/bible/elis&amp;book=Lk&amp;reading=6:17-23">/v1/bible/passage?version=cu/bible/elis&amp;book=Lk&amp;reading=6:17-23</a></pre>
+<p><code>reading</code> — это глава (<code>5</code>), отрывок (<code>6:17-23</code>) или несколько отрывков (<code>2:11-3:2, 5, 13-14</code>), не более 20 глав. Поля <code>book</code> и <code>verses</code> чтения из <code>/v1/day</code> можно передавать без изменений. Добавляйте к такому запросу <code>numbering=slavonic</code>: стихи чтений нумеруются по славянской Библии, а в греческой Библии и в английском переводе Брентона нумерация местами иная. В таких случаях <code>own_reading</code> содержит номера по этому изданию. В стихе <code>text</code> — простой текст; если в стихе есть киноварь или курсив, в <code>runs</code> он дан по частям.</p>
+
+<h2>Ошибки</h2>
+<p>При ошибке ответ имеет код состояния 4xx или 5xx и содержит, например, <code>{"status": 400, "code": "bad_date", "detail": "There is no such day."}</code>. В программах опирайтесь на <code>code</code>: текст в <code>detail</code> (он всегда на английском) может измениться.</p>
+
+<h2 id="terms">Условия</h2>
+<p>В ответах могут появляться новые поля, поэтому не обращайте внимания на незнакомые. Изменения, из-за которых Ваша страница перестала бы работать, выйдут под адресом <code>/v2</code>. Просим делать не более 10 запросов в секунду; на более частые сервер отвечает кодом 429.</p>
+<p class="legal">API «Пономаря» и скрипт календаря предоставляются «КАК ЕСТЬ», БЕЗ КАКИХ-ЛИБО ГАРАНТИЙ, в том числе без подразумеваемых гарантий товарной пригодности или пригодности для определённой цели. Используя их на своём сайте, Вы соглашаетесь с тем, что Ponomar Technologies, Inc. ни при каких обстоятельствах не несёт ответственности ни перед какой стороной (i) за любые прямые, косвенные, фактические, штрафные или последующие убытки (включая, среди прочего, упущенную выгоду, перерыв в деятельности, потерю программ или данных и тому подобное) или иной ущерб, каким бы то ни было образом возникший из-за доступности этой службы, её использования, доверия к ней или невозможности её использовать, даже если Ponomar Technologies, Inc. была предупреждена о возможности такого ущерба, и независимо от вида иска, будь то договор, деликт или иное основание; а также (ii) по любым требованиям, связанным с ошибками, пропусками или иными неточностями в сведениях, предоставляемых этой службой, и в любых связанных с ней документах, схемах, изображениях или данных либо с их вредоносными свойствами. Вы признаёте, что между Вами и Ponomar Technologies, Inc. нет никакого соглашения, договора или договорённости, кроме условий <a href="https://www.gnu.org/licenses/fdl-1.2.html">GNU Free Documentation License</a>. Это перевод; в случае расхождений действует <a href="/#terms">английский текст</a>.</p>
+</main>
+<script async src="calendar.js"></script>
+<script id="example">
+const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+fetch("https://api.ponomar.net/v1/day/today?lang=ru&tz=" + encodeURIComponent(tz))
+  .then(r => r.json())
+  .then(day => {
+    const saints = day.commemorations.map(c => c.name).join("; ");
+    const readings = day.readings.map(r => r.display).join("; ");
+    document.getElementById("today").textContent =
+      `${day.date.display.weekday}, ${day.date.display.julian} (по старому стилю). ${saints}. Чтения: ${readings}.`;
+  });
+</script>
+<script>document.getElementById("code").textContent = '<div id="today"></div>\n<script>' + document.getElementById("example").textContent + '<\/script>';</script>
+</body>
+</html>

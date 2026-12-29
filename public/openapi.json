@@ -1,0 +1,1221 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Ponomar API",
+  "version": "1.0.0",
+  "description": "The Orthodox church calendar, paschalion and Scripture as JSON. Read-only, no key, usable from any website (CORS). New fields may be added to any object within v1: ignore the ones you do not know."
+ },
+ "servers": [
+  {
+   "url": "https://api.ponomar.net"
+  }
+ ],
+ "paths": {
+  "/v1/day/{date}": {
+   "get": {
+    "summary": "Saints, readings, tone and fasting for a day",
+    "parameters": [
+     {
+      "name": "date",
+      "in": "path",
+      "required": true,
+      "description": "YYYY-MM-DD, +YYYYYY-MM-DD for years above 9999 (such as +010000-03-13), or today. Years 34 to 99999. The present-day calendar of saints, Typicon, lectionary and Paschalion are applied to every year: for a distant year, the answer is what today's rules would give, not what was actually celebrated then. Gregorian dates before October 15, 1582 are extrapolated backward.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "2026-12-25"
+     },
+     {
+      "name": "calendar",
+      "in": "query",
+      "description": "Which calendar the date is on; gregorian by default",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "gregorian",
+        "julian"
+       ]
+      }
+     },
+     {
+      "name": "lang",
+      "in": "query",
+      "description": "Language of names; en by default",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "en",
+        "ru",
+        "fr",
+        "el",
+        "zh-Hans",
+        "zh-Hant"
+       ]
+      }
+     },
+     {
+      "name": "tz",
+      "in": "query",
+      "description": "For today only: IANA time zone, UTC by default",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Europe/Moscow"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Day"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/month/{month}": {
+   "get": {
+    "summary": "Every day of a month, for a calendar grid",
+    "parameters": [
+     {
+      "name": "month",
+      "in": "path",
+      "required": true,
+      "description": "YYYY-MM, or +YYYYYY-MM for years above 9999",
+      "schema": {
+       "type": "string"
+      },
+      "example": "2026-12"
+     },
+     {
+      "name": "calendar",
+      "in": "query",
+      "description": "Which calendar the month is on; gregorian by default",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "gregorian",
+        "julian"
+       ]
+      }
+     },
+     {
+      "name": "lang",
+      "in": "query",
+      "description": "Language of names; en by default",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "en",
+        "ru",
+        "fr",
+        "el",
+        "zh-Hans",
+        "zh-Hant"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Month"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/saints/{id}": {
+   "get": {
+    "summary": "Name, lives and icons of a saint or feast",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "description": "The id of a commemoration; it can begin with a zero",
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]{1,12}$"
+      },
+      "example": "3111"
+     },
+     {
+      "name": "lang",
+      "in": "query",
+      "description": "Language of names; en by default",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "en",
+        "ru",
+        "fr",
+        "el",
+        "zh-Hans",
+        "zh-Hant"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Saint"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/paschalion": {
+   "get": {
+    "summary": "Pascha, the movable feasts, the cycles of the Typicon and astronomical Easter, by year",
+    "parameters": [
+     {
+      "name": "start",
+      "in": "query",
+      "required": true,
+      "description": "First year AD, a plain number",
+      "schema": {
+       "type": "integer",
+       "minimum": 34,
+       "maximum": 99999
+      },
+      "example": 2026
+     },
+     {
+      "name": "stop",
+      "in": "query",
+      "description": "Last year; start by default. At most 100 years at a time",
+      "schema": {
+       "type": "integer",
+       "minimum": 34,
+       "maximum": 99999
+      },
+      "example": 2051
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Paschalion"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/bible/versions": {
+   "get": {
+    "summary": "The available versions of Scripture",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "versions": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Version"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/bible/books": {
+   "get": {
+    "summary": "The books of a version, with the chapters that have text",
+    "parameters": [
+     {
+      "name": "version",
+      "in": "query",
+      "description": "Version id; default depends on lang",
+      "schema": {
+       "type": "string"
+      },
+      "example": "en/bible/kjv"
+     },
+     {
+      "name": "lang",
+      "in": "query",
+      "description": "Used only if version is absent",
+      "schema": {
+       "type": "string"
+      },
+      "example": "en"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "version": {
+           "$ref": "#/components/schemas/Version"
+          },
+          "books": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string"
+             },
+             "name": {
+              "type": "string"
+             },
+             "short": {
+              "type": "string"
+             },
+             "chapters": {
+              "type": "array",
+              "items": {
+               "type": "integer"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/bible/passage": {
+   "get": {
+    "summary": "The text of a passage",
+    "parameters": [
+     {
+      "name": "version",
+      "in": "query",
+      "description": "Version id; default depends on lang",
+      "schema": {
+       "type": "string"
+      },
+      "example": "en/bible/kjv"
+     },
+     {
+      "name": "lang",
+      "in": "query",
+      "description": "Used only if version is absent",
+      "schema": {
+       "type": "string"
+      },
+      "example": "en"
+     },
+     {
+      "name": "book",
+      "in": "query",
+      "description": "Book id; Gen by default",
+      "schema": {
+       "type": "string"
+      },
+      "example": "Lk"
+     },
+     {
+      "name": "reading",
+      "in": "query",
+      "description": "Chapter or verses, at most 20 chapters; 1 by default",
+      "schema": {
+       "type": "string"
+      },
+      "example": "2:11-3:2, 5, 13-14"
+     },
+     {
+      "name": "numbering",
+      "in": "query",
+      "description": "Whose chapter and verse numbers the reading uses. Give slavonic for readings from /day: the Greek Bible and Brenton's translation number some passages differently, and the same passage is then found there. Without it, the numbers are those of the version itself. Covers the readings of the lectionary, not the whole Bible.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "slavonic"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Passage"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/icons/{collection}/{id}/{file}": {
+   "get": {
+    "summary": "An icon; take the address from /v1/day",
+    "parameters": [
+     {
+      "name": "collection",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "file",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "image/jpeg": {}
+      }
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "Version": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "language": {
+      "type": "string",
+      "description": "BCP 47 tag"
+     },
+     "direction": {
+      "type": "string",
+      "enum": [
+       "ltr",
+       "rtl"
+      ]
+     }
+    }
+   },
+   "Problem": {
+    "type": "object",
+    "properties": {
+     "type": {
+      "type": "string"
+     },
+     "status": {
+      "type": "integer"
+     },
+     "code": {
+      "type": "string",
+      "description": "Stable, for programs"
+     },
+     "detail": {
+      "type": "string",
+      "description": "For people; may change"
+     }
+    }
+   },
+   "Day": {
+    "type": "object",
+    "properties": {
+     "date": {
+      "type": "object",
+      "properties": {
+       "gregorian": {
+        "type": "string",
+        "description": "ISO 8601 date, proleptic before 1582; +YYYYYY-MM-DD for years above 9999"
+       },
+       "julian": {
+        "type": "string",
+        "description": "ISO 8601 date; +YYYYYY-MM-DD for years above 9999"
+       },
+       "jdn": {
+        "type": "integer",
+        "description": "Julian Day Number"
+       },
+       "weekday": {
+        "type": "integer",
+        "description": "0 = Sunday"
+       },
+       "year_am": {
+        "type": "integer",
+        "description": "Year from the Creation of the World, beginning in September"
+       },
+       "display": {
+        "type": "object",
+        "properties": {
+         "weekday": {
+          "type": "string"
+         },
+         "julian": {
+          "type": "string"
+         },
+         "gregorian": {
+          "type": "string",
+          "description": "Proleptic before October 1582"
+         }
+        }
+       }
+      }
+     },
+     "language": {
+      "type": "string"
+     },
+     "pascha": {
+      "type": "object",
+      "properties": {
+       "days_since": {
+        "type": "integer",
+        "description": "Days since Pascha of the same Julian year; negative before it"
+       },
+       "julian": {
+        "type": "string",
+        "description": "ISO 8601 date; +YYYYYY-MM-DD for years above 9999"
+       },
+       "gregorian": {
+        "type": "string",
+        "description": "ISO 8601 date; +YYYYYY-MM-DD for years above 9999"
+       }
+      }
+     },
+     "tone": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "properties": {
+       "number": {
+        "type": "integer"
+       },
+       "name": {
+        "type": "string"
+       }
+      }
+     },
+     "fasting": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "properties": {
+       "code": {
+        "type": "string",
+        "description": "Seven flags; see name"
+       },
+       "name": {
+        "type": "string"
+       }
+      }
+     },
+     "rank": {
+      "type": "integer",
+      "description": "Highest rank of the day"
+     },
+     "commemorations": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "description": "May begin with 0"
+        },
+        "cycle": {
+         "type": "string",
+         "enum": [
+          "movable",
+          "fixed"
+         ]
+        },
+        "name": {
+         "type": "string",
+         "description": "Plain text"
+        },
+        "name_html": {
+         "type": "string",
+         "description": "Only if the name has markup: safe HTML with sup, i and b"
+        },
+        "rank": {
+         "type": "integer",
+         "description": "0 none, 1 no mark, 2 six stichera, 3 doxology, 4 polyeleos, 5 vigil, 6 to 8 great feast; negative values are special"
+        },
+        "icons": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "life_url": {
+         "type": "string",
+         "description": "Page about the saint; only if cycle is fixed"
+        },
+        "tradition": {
+         "type": "string",
+         "enum": [
+          "greek",
+          "russian",
+          "roman"
+         ],
+         "description": "If it is not in the general calendar"
+        },
+        "info": {
+         "type": "object",
+         "description": "Where the data has it",
+         "properties": {
+          "repose": {
+           "type": "string",
+           "description": "Date or century, such as \"c. 305\""
+          },
+          "year": {
+           "type": "string"
+          },
+          "place": {
+           "type": "string"
+          }
+         }
+        },
+        "life_languages": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "Languages that have a life of this saint"
+        }
+       }
+      }
+     },
+     "readings": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "service": {
+         "type": "string",
+         "enum": [
+          "prime",
+          "terce",
+          "sexte",
+          "none",
+          "vespers",
+          "matins",
+          "liturgy"
+         ]
+        },
+        "type": {
+         "type": "string",
+         "enum": [
+          "apostol",
+          "gospel"
+         ]
+        },
+        "book": {
+         "type": "string",
+         "description": "Pass to /v1/bible/passage"
+        },
+        "verses": {
+         "type": "string",
+         "description": "Pass as reading"
+        },
+        "display": {
+         "type": "string"
+        },
+        "pericope": {
+         "type": "string",
+         "description": "Zachalo"
+        },
+        "commemoration": {
+         "type": "string",
+         "description": "id of the commemoration"
+        },
+        "url": {
+         "type": "string",
+         "description": "Page with the text of the reading"
+        },
+        "service_name": {
+         "type": "string"
+        },
+        "cycle": {
+         "type": "string",
+         "enum": [
+          "movable",
+          "fixed"
+         ]
+        },
+        "occasion": {
+         "type": "string",
+         "description": "Whose reading it is: a saint, a feast, or the day it was moved from"
+        },
+        "occasion_html": {
+         "type": "string"
+        },
+        "effective_week": {
+         "type": "integer"
+        },
+        "matins_gospel": {
+         "type": "integer",
+         "description": "1 to 11"
+        }
+       }
+      }
+     },
+     "icon": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Icon of the highest-ranked commemoration that has one"
+     }
+    }
+   },
+   "Passage": {
+    "type": "object",
+    "properties": {
+     "version": {
+      "$ref": "#/components/schemas/Version"
+     },
+     "book": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "name": {
+        "type": "string"
+       },
+       "short": {
+        "type": "string"
+       }
+      }
+     },
+     "reading": {
+      "type": "string"
+     },
+     "chapter": {
+      "type": "integer",
+      "description": "First chapter shown"
+     },
+     "previous": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "properties": {
+       "book": {
+        "type": "string"
+       },
+       "chapter": {
+        "type": "integer"
+       }
+      }
+     },
+     "next": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "properties": {
+       "book": {
+        "type": "string"
+       },
+       "chapter": {
+        "type": "integer"
+       }
+      }
+     },
+     "verses": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "chapter": {
+         "type": "integer"
+        },
+        "verse": {
+         "type": [
+          "integer",
+          "null"
+         ],
+         "description": "0 is the title of a psalm; null is a line outside the numbering"
+        },
+        "verse_end": {
+         "type": "integer",
+         "description": "Only if one line holds several verses"
+        },
+        "part": {
+         "type": "string",
+         "description": "a or b, if the reading names part of the verse; text is the whole verse"
+        },
+        "text": {
+         "type": "string",
+         "description": "Plain text without rubrics"
+        },
+        "runs": {
+         "type": "array",
+         "description": "Only if the verse has markup: strings and objects with one key, italic or rubric",
+         "items": {
+          "oneOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "object",
+            "properties": {
+             "italic": {
+              "type": "string"
+             },
+             "rubric": {
+              "type": "string"
+             }
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     "numbering": {
+      "type": "string",
+      "description": "Present if it was asked for"
+     },
+     "own_reading": {
+      "type": "string",
+      "description": "The reading in the numbers of the version, if numbering=slavonic and they differ",
+      "example": "38:31-34"
+     }
+    }
+   },
+   "DatePair": {
+    "type": "object",
+    "properties": {
+     "julian": {
+      "type": "string",
+      "description": "ISO 8601 date; +YYYYYY-MM-DD for years above 9999"
+     },
+     "gregorian": {
+      "type": "string",
+      "description": "As julian; proleptic before October 15, 1582"
+     }
+    }
+   },
+   "Moment": {
+    "type": "object",
+    "properties": {
+     "julian": {
+      "type": "string",
+      "description": "ISO 8601 date; +YYYYYY-MM-DD for years above 9999"
+     },
+     "gregorian": {
+      "type": "string",
+      "description": "As julian; proleptic before October 15, 1582"
+     },
+     "time": {
+      "type": "string",
+      "description": "HH:MM, local mean solar time in Jerusalem"
+     }
+    }
+   },
+   "Paschalion": {
+    "type": "object",
+    "properties": {
+     "start": {
+      "type": "integer"
+     },
+     "stop": {
+      "type": "integer"
+     },
+     "years": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/PaschalYear"
+      }
+     }
+    }
+   },
+   "PaschalYear": {
+    "type": "object",
+    "properties": {
+     "year": {
+      "type": "integer",
+      "description": "Year AD"
+     },
+     "year_am": {
+      "type": "integer",
+      "description": "Year from the Creation of the World in which Pascha falls"
+     },
+     "pascha": {
+      "$ref": "#/components/schemas/DatePair"
+     },
+     "feasts": {
+      "type": "object",
+      "properties": {
+       "publican_and_pharisee": {
+        "$ref": "#/components/schemas/DatePair"
+       },
+       "forgiveness_sunday": {
+        "$ref": "#/components/schemas/DatePair"
+       },
+       "palm_sunday": {
+        "$ref": "#/components/schemas/DatePair"
+       },
+       "ascension": {
+        "$ref": "#/components/schemas/DatePair"
+       },
+       "pentecost": {
+        "$ref": "#/components/schemas/DatePair"
+       }
+      }
+     },
+     "apostles_fast_days": {
+      "type": "integer",
+      "description": "Length of the Apostles' Fast"
+     },
+     "typicon": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "description": "null before 313",
+      "properties": {
+       "indiction": {
+        "type": "integer",
+        "description": "1 to 15"
+       },
+       "solar_cycle": {
+        "type": "integer",
+        "description": "1 to 28"
+       },
+       "concurrent": {
+        "type": "integer",
+        "description": "1 to 7"
+       },
+       "lunar_cycle": {
+        "type": "integer",
+        "description": "1 to 19"
+       },
+       "foundation": {
+        "type": "integer"
+       },
+       "epact": {
+        "type": "object",
+        "description": "Despite the name, the paschal full moon on the Coptic calendar",
+        "properties": {
+         "number": {
+          "type": "integer",
+          "description": "Day of the Coptic month"
+         },
+         "coptic_month": {
+          "type": "string"
+         },
+         "julian": {
+          "type": "string",
+          "description": "ISO 8601 date; +YYYYYY-MM-DD for years above 9999"
+         },
+         "gregorian": {
+          "type": "string",
+          "description": "As julian; proleptic before October 15, 1582"
+         }
+        }
+       },
+       "key_of_boundaries": {
+        "type": "string",
+        "description": "One Cyrillic letter for each of the 35 dates of Pascha"
+       }
+      }
+     },
+     "astronomical": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "description": "null outside 1000 to 3000",
+      "properties": {
+       "vernal_equinox": {
+        "$ref": "#/components/schemas/Moment"
+       },
+       "full_moon": {
+        "$ref": "#/components/schemas/Moment"
+       },
+       "easter": {
+        "type": "object",
+        "description": "The Sunday after the first full moon after the equinox",
+        "properties": {
+         "julian": {
+          "type": "string",
+          "description": "ISO 8601 date; +YYYYYY-MM-DD for years above 9999"
+         },
+         "gregorian": {
+          "type": "string",
+          "description": "As julian; proleptic before October 15, 1582"
+         },
+         "revised_julian": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "description": "Date on the Milankovic calendar; null before 1923"
+         }
+        }
+       },
+       "gregorian_easter": {
+        "description": "null before 1583",
+        "oneOf": [
+         {
+          "$ref": "#/components/schemas/DatePair"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "passover": {
+        "$ref": "#/components/schemas/DatePair"
+       }
+      }
+     }
+    }
+   },
+   "Month": {
+    "type": "object",
+    "properties": {
+     "month": {
+      "type": "string"
+     },
+     "calendar": {
+      "type": "string"
+     },
+     "language": {
+      "type": "string"
+     },
+     "days": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "gregorian": {
+         "type": "string"
+        },
+        "julian": {
+         "type": "string"
+        },
+        "weekday": {
+         "type": "integer",
+         "description": "0 is Sunday"
+        },
+        "rank": {
+         "type": "integer",
+         "description": "Rank of the most important commemoration"
+        },
+        "name": {
+         "type": "string",
+         "description": "Its name"
+        },
+        "name_html": {
+         "type": "string"
+        },
+        "fasting": {
+         "type": [
+          "object",
+          "null"
+         ],
+         "properties": {
+          "code": {
+           "type": "string"
+          },
+          "name": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "Saint": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "language": {
+      "type": "string"
+     },
+     "name": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "name_html": {
+      "type": "string"
+     },
+     "name_language": {
+      "type": "string"
+     },
+     "page_url": {
+      "type": "string"
+     },
+     "lives": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "html": {
+         "type": "string",
+         "description": "Safe HTML: p, h3, ul, ol, li, br, a, b, i, em, strong, sup"
+        },
+        "source": {
+         "type": "string"
+        },
+        "translator": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "life_languages": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Languages that have a life of this saint"
+     },
+     "icons": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  }
+ }
+}

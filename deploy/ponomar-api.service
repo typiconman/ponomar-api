@@ -1,0 +1,32 @@
+[Unit]
+Description=Ponomar JSON API
+After=network.target
+
+[Service]
+Type=forking
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/ponomar-api
+Environment=PONOMAR_DATA=/var/www/private/data/ponomar/Ponomar/languages
+Environment=PONOMAR_API_LISTEN=http://127.0.0.1:8090
+Environment=PONOMAR_API_PID=/run/ponomar-api/hypnotoad.pid
+Environment=PONOMAR_API_LOG=/var/log/ponomar-api/api.log
+RuntimeDirectory=ponomar-api
+LogsDirectory=ponomar-api
+RuntimeDirectoryPreserve=restart
+PIDFile=/run/ponomar-api/hypnotoad.pid
+ExecStart=/usr/bin/hypnotoad /var/www/ponomar-api/ponomar-api.pl
+# replaces the running server without dropping requests
+ExecReload=/usr/bin/hypnotoad /var/www/ponomar-api/ponomar-api.pl
+KillMode=mixed
+KillSignal=SIGQUIT
+TimeoutStopSec=20
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+
+[Install]
+WantedBy=multi-user.target

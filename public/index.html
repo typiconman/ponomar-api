@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ponomar API: the Orthodox calendar on your website</title>
+<meta name="description" content="How to put the Orthodox church calendar on your website with one line, and how to use the calendar, paschalion and Holy Scripture as JSON.">
+<link rel="alternate" hreflang="en" href="https://api.ponomar.net/">
+<link rel="alternate" hreflang="ru" href="https://api.ponomar.net/ru">
+<style>
+:root { --kinovar: #cc0803; --ink: #1e1c1a; --ink-2: #5c5852; --paper: #fff; --stone: #eef0eb; --rule: #d8dbd3; --binding: #1f3a32; --gilt: #a98236; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--stone); color: var(--ink); font: 16px/1.55 Arial, Verdana, Helvetica, sans-serif; }
+header { background: var(--binding); color: #f2efe6; border-bottom: 3px solid var(--gilt); }
+header div, main { max-width: 56rem; margin: 0 auto; padding: .8rem 1rem; }
+header div { display: flex; gap: 1rem; }
+header a { color: inherit; text-decoration: none; }
+header .lang { margin-left: auto; text-decoration: underline; }
+main { padding-bottom: 3rem; }
+h1 { font-size: 2.1rem; line-height: 1.15; margin: 1.5rem 0 .5rem; }
+h2 { font-size: 1.25rem; margin: 2.5rem 0 .5rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+code, pre { font: .88rem/1.5 ui-monospace, Consolas, Menlo, monospace; }
+p code, td code, li code { background: var(--paper); padding: .05em .3em; border-radius: 3px; }
+pre { background: var(--paper); border: 1px solid var(--rule); border-left: 3px solid var(--kinovar); padding: .8rem 1rem; overflow-x: auto; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; background: var(--paper); width: 100%; font-size: .92rem; }
+th, td { text-align: left; vertical-align: top; padding: .45rem .7rem; border: 1px solid var(--rule); }
+td:first-child { white-space: nowrap; }
+.lede { color: var(--ink-2); max-width: 44rem; }
+a { color: var(--binding); text-underline-offset: 3px; }
+.toc { columns: 2 16rem; padding-left: 1.2rem; }
+h2 { scroll-margin-top: 1rem; }
+h3 { font-size: 1.05rem; margin: 1.5rem 0 .3rem; }
+dt { font-weight: bold; margin-top: 1rem; }
+dd { margin: 0; }
+.legal { font-size: .88rem; color: var(--ink-2); }
+.live, #today { background: var(--paper); border: 1px solid var(--rule); border-top: 3px solid var(--kinovar); padding: 1rem 1.25rem; }
+</style>
+</head>
+<body>
+<header><div><a href="https://ponomar.net/"><b>Ponomar</b></a> <span>API</span> <a class="lang" href="/ru" lang="ru" hreflang="ru">Русский</a></div></header>
+<main>
+<h1>Ponomar API</h1>
+<p class="lede">Put the Orthodox calendar on your website: the saints of the day, the fasting rule, the Scripture readings and the icon, in six languages. One line is enough, and it is free. If you write programs, the same data, the paschalion and Holy Scripture are available as JSON.</p>
+<ul class="toc">
+<li><a href="#simple">The calendar in one line</a></li>
+<li><a href="#languages">Languages</a></li>
+<li><a href="#parts">Choosing the parts</a></li>
+<li><a href="#options">Date and time zone</a></li>
+<li><a href="#style">Changing the look</a></li>
+<li><a href="#program">Writing your own</a></li>
+<li><a href="#moving">Moving from julian.cgi</a></li>
+<li><a href="#questions">Questions</a></li>
+<li><a href="#day">Reference: a day of the calendar</a></li>
+<li><a href="#paschalion">Reference: paschalion</a></li>
+<li><a href="#scripture">Reference: Scripture</a></li>
+<li><a href="#terms">Terms</a></li>
+</ul>
+
+<h2 id="simple">The calendar in one line</h2>
+<p>Paste this into your page where the calendar should appear:</p>
+<pre>&lt;script async src="https://api.ponomar.net/calendar.js"&gt;&lt;/script&gt;</pre>
+<p>Result:</p>
+<div class="live" data-ponomar="all" data-lang="en">The calendar needs JavaScript.</div>
+<p>It changes every day by itself, by the clock of the visitor. The names of the saints lead to their lives, and the readings lead to their text.</p>
+<p><b>In WordPress and other site builders,</b> add a block for custom HTML (in WordPress it is called “Custom HTML”) and paste the line there. If the line disappears when you save, your account or plan does not allow scripts; ask the administrator of the site.</p>
+
+<h2 id="languages">Languages</h2>
+<p>The calendar uses the language of your page, <code>&lt;html lang="…"&gt;</code>, or English if it does not have that language. To choose one yourself, add <code>data-lang</code>:</p>
+<pre>&lt;script async src="https://api.ponomar.net/calendar.js" data-lang="ru"&gt;&lt;/script&gt;</pre>
+<div class="scroll"><table>
+<tr><th>data-lang</th><th>Language</th></tr>
+<tr><td>en</td><td>English</td></tr>
+<tr><td>ru</td><td>Russian</td></tr>
+<tr><td>fr</td><td>French</td></tr>
+<tr><td>el</td><td>Greek (the fasting rule is still in English)</td></tr>
+<tr><td>zh-Hans</td><td>Chinese, simplified</td></tr>
+<tr><td>zh-Hant</td><td>Chinese, traditional</td></tr>
+</table></div>
+
+<h2 id="parts">Choosing the parts</h2>
+<p>To show only some parts, or to place them separately, mark the places with <code>data-ponomar</code> and add the script once, anywhere on the page:</p>
+<pre>&lt;h3&gt;Today&lt;/h3&gt;
+&lt;div data-ponomar="date feast"&gt;&lt;/div&gt;
+
+&lt;h3&gt;Readings&lt;/h3&gt;
+&lt;div data-ponomar="readings"&gt;&lt;/div&gt;
+
+&lt;script async src="https://api.ponomar.net/calendar.js"&gt;&lt;/script&gt;</pre>
+<div class="scroll"><table>
+<tr><th>Part</th><th>Today</th></tr>
+<tr><td>date</td><td data-ponomar="date" data-lang="en"></td></tr>
+<tr><td>feast</td><td data-ponomar="feast" data-lang="en"></td></tr>
+<tr><td>saints</td><td data-ponomar="saints" data-lang="en"></td></tr>
+<tr><td>fasting</td><td data-ponomar="fasting" data-lang="en"></td></tr>
+<tr><td>readings</td><td data-ponomar="readings" data-lang="en"></td></tr>
+<tr><td>icon</td><td data-ponomar="icon" data-lang="en"></td></tr>
+<tr><td>credit</td><td data-ponomar="credit" data-lang="en"></td></tr>
+</table></div>
+<p>One place can have several parts, in the order you write them. <code>all</code> means everything except the icon, so <code>data-ponomar="icon all"</code> shows everything. Anything you put inside the element, such as a link to a calendar, stays there if the calendar cannot be loaded.</p>
+<p>The signs before the names are those of the Typicon: <span class="ponomar-sign ponomar-red">&#x1F540;</span> great feast, <span class="ponomar-sign ponomar-red">&#x1F541;</span> vigil, <span class="ponomar-sign ponomar-red">&#x1F542;</span> polyeleos, <span class="ponomar-sign ponomar-red">&#x1F543;</span> doxology, <span class="ponomar-sign">&#x1F543;</span> six stichera, ✺ no mark in the Typicon.</p>
+
+<h2 id="options">Date and time zone</h2>
+<p>These go on the script, for the whole page, or on an element with <code>data-ponomar</code>. The same is true of <code>data-lang</code>.</p>
+<div class="scroll"><table>
+<tr><th>Option</th><th>Meaning</th></tr>
+<tr><td>data-tz</td><td>Show the date in this time zone instead of the visitor’s, for example that of your church: <code>data-tz="Europe/Moscow"</code></td></tr>
+<tr><td>data-date</td><td>Show this day instead of today: <code>data-date="2026-04-12"</code></td></tr>
+<tr><td>data-calendar</td><td><code>julian</code> if <code>data-date</code> is an Old Style date</td></tr>
+<tr><td>data-year</td><td><code>creation</code> to add the year from the Creation of the World to the date: <span data-ponomar="date" data-year="creation" data-lang="en"></span>. This year begins on September 1, Old Style.</td></tr>
+</table></div>
+
+<h2 id="style">Changing the look</h2>
+<p>The calendar takes the font and colors of your page. To change it, use these classes in your own CSS: <code>ponomar-calendar</code> (the calendar made by the single line), <code>ponomar-date</code>, <code>ponomar-feast</code>, <code>ponomar-saints</code>, <code>ponomar-fasting</code>, <code>ponomar-readings</code>, <code>ponomar-icon</code>, <code>ponomar-credit</code>, and <code>ponomar-sign</code> for the signs. An element with a single part has no class for that part; give it your own.</p>
+<pre>.ponomar-calendar { border: 1px solid #ccc; padding: 1em; }
+.ponomar-credit { display: none; }</pre>
+<p>If your site sends a Content Security Policy, allow <code>https://api.ponomar.net</code> in <code>script-src</code>, <code>connect-src</code>, <code>img-src</code> and <code>font-src</code>, and inline styles in <code>style-src</code>.</p>
+
+<h2 id="program">Writing your own</h2>
+<p>For full control, ask the API for the data and build the page yourself. It answers in JSON, needs no key and works from any website or program. This example shows today’s saints and readings:</p>
+<div id="today" aria-live="polite">…</div>
+<pre id="code"></pre>
+<p>All the fields are described in the reference below, and in <a href="openapi.json">OpenAPI format</a> for tools that read it.</p>
+
+<h2 id="moving">Moving from julian.cgi</h2>
+<p>This service replaces the older “Menologion on your site”, the script <code>julian.cgi</code>. If your site uses it, please change to the new one. The <code>julian.cgi</code> CGI script will be discontinued on March 1, 2027. The new script does not use <code>document.write</code>, so it does not hold up your page, and it goes by the visitor’s date rather than the server’s.</p>
+<div class="scroll"><table>
+<tr><th>Before</th><th>Now</th></tr>
+<tr><td>julian.cgi?mode=simple</td><td>The <a href="#simple">single line</a></td></tr>
+<tr><td>LS=0, 1, 2, 3, 5, 6</td><td><code>data-lang</code>: <code>en</code>, <code>fr</code>, <code>el</code>, <code>ru</code>, <code>zh-Hans</code>, <code>zh-Hant</code></td></tr>
+<tr><td>timeshift=…</td><td><code>data-tz</code>; usually not needed</td></tr>
+<tr><td>y=…&amp;m=…&amp;d=…</td><td><code>data-date</code> with <code>data-calendar="julian"</code></td></tr>
+<tr><td>printDateDefault(), printDateNS()</td><td><code>data-ponomar="date"</code>, with <code>data-year="creation"</code> for the year from the Creation</td></tr>
+<tr><td>printPaschalCycle()</td><td><code>data-ponomar="feast"</code></td></tr>
+<tr><td>printSaints()</td><td><code>data-ponomar="saints"</code></td></tr>
+<tr><td>printReadings()</td><td><code>data-ponomar="readings"</code></td></tr>
+<tr><td>printIcon()</td><td><code>data-ponomar="icon"</code></td></tr>
+<tr><td>doSaintsLink()</td><td>An ordinary link to <code>https://ponomar.net/menologion.html</code></td></tr>
+</table></div>
+<p>If you used the variables, take them from the answer of <code>/v1/day/today</code>, called <code>day</code> here:</p>
+<div class="scroll"><table>
+<tr><th>Variable</th><th>Field</th></tr>
+<tr><td>old_calendar</td><td><code>day.date.display.julian</code></td></tr>
+<tr><td>new_calendar</td><td><code>day.date.display.gregorian</code></td></tr>
+<tr><td>x_year, n_month, n_day</td><td>The parts of <code>day.date.julian</code>, such as <code>"2026-12-13"</code>: <code>const [year, month, dayOfMonth] = day.date.julian.split("-").map(Number)</code>. These are numbers, so arithmetic works. January is 1.</td></tr>
+<tr><td>ad_creatio</td><td><code>day.date.year_am</code></td></tr>
+<tr><td>w_day</td><td><code>day.date.display.weekday</code></td></tr>
+<tr><td>m_saints</td><td><code>day.commemorations</code> with <code>cycle</code> equal to <code>"fixed"</code></td></tr>
+<tr><td>paschalcycle</td><td><code>day.commemorations</code> with <code>cycle</code> equal to <code>"movable"</code>, and <code>day.tone</code></td></tr>
+<tr><td>readings</td><td><code>day.readings</code></td></tr>
+<tr><td>fastinfo</td><td><code>day.fasting.name</code></td></tr>
+<tr><td>iconpath</td><td><code>day.icon</code></td></tr>
+</table></div>
+
+<h2 id="questions">Questions</h2>
+<dl>
+<dt>Is the calendar available for the New Calendar?</dt>
+<dd>No. Currently only saints and readings according to the Julian (Old Style) calendar are supported. The <code>calendar</code> option only says how a date is written.</dd>
+<dt>Does it cost anything, or need registration?</dt>
+<dd>No.</dd>
+<dt>Do I need to install a font for the signs of the Typicon?</dt>
+<dd>No, the script loads them itself. They come from the Ponomar font, which is in <a href="https://fonts.google.com/specimen/Ponomar">Google Fonts</a> and on <a href="https://sci.ponomar.net/fonts.html">our font page</a>. The older Ponomar Unicode font is no longer supported.</dd>
+<dt>Does it track my visitors?</dt>
+<dd>The calendar sets no cookies and has no analytics. As with anything loaded from another site, our server receives the visitor’s IP address with the request. Links in the calendar lead to ponomar.net, which has its own analytics.</dd>
+<dt>Can I get the source data?</dt>
+<dd>Yes, the XML files are in the <a href="https://github.com/typiconman/ponomar/">GitHub repository</a>, under the terms of the GNU General Public License.</dd>
+<dt>I found a mistake, or a saint or feature is missing.</dt>
+<dd>Please <a href="https://ponomar.net/mailme.html">write to us</a>. We are short of hands, and most of the work does not require programming, so help is very welcome.</dd>
+</dl>
+
+<h2 id="day">Reference: a day of the calendar</h2>
+<pre>GET <a href="/v1/day/today">/v1/day/today</a>
+GET <a href="/v1/day/2026-12-25?lang=ru">/v1/day/2026-12-25?lang=ru</a>
+GET <a href="/v1/day/2026-12-12?calendar=julian">/v1/day/2026-12-12?calendar=julian</a></pre>
+<div class="scroll"><table>
+<tr><th>Parameter</th><th>Meaning</th></tr>
+<tr><td>date</td><td><code>YYYY-MM-DD</code>, or <code>+YYYYYY-MM-DD</code> for years above 9999, or <code>today</code>. Years 34 to 99999.</td></tr>
+<tr><td>calendar</td><td>The calendar that the date is written in: <code>gregorian</code> (default) or <code>julian</code>. The answer always gives both. Saints and readings are those of the Julian (Old Style) church calendar.</td></tr>
+<tr><td>lang</td><td><code>en</code> (default), <code>ru</code>, <code>fr</code>, <code>el</code>, <code>zh-Hans</code>, <code>zh-Hant</code></td></tr>
+<tr><td>tz</td><td>For <code>today</code>: a time zone such as <code>Europe/Moscow</code>. The default is UTC.</td></tr>
+</table></div>
+<p>The answer has the date on both calendars, the distance from Pascha, the tone, the fasting rule, the commemorations with their rank and icons, and the Scripture readings of the day. Names are plain text; where a name has markup, <code>name_html</code> has it as safe HTML. A saint’s <code>life_url</code> and a reading’s <code>url</code> are pages you can link to.</p>
+<p><strong>Dates in the past:</strong> the API applies the present-day calendar of saints, Typicon, lectionary and Paschalion to every year. For a distant year, the answer shows what today’s rules would give, not what was actually celebrated then. Gregorian dates before October 15, 1582 are extrapolated backward.</p>
+<p><strong>Years above 9999:</strong> write the year with a plus sign and six digits, as in <a href="/v1/day/+010000-03-13">/v1/day/+010000-03-13</a>. The answers use the same form (ISO 8601, expanded). JavaScript reads it directly: <code>new Date("+010000-03-13")</code>. The standard date types of some languages, such as Python, stop at 9999; there, use <code>date.jdn</code>, the Julian Day Number. Dates near the end of 9999 on one calendar can fall in 10000 on the other.</p>
+<p>Each commemoration may also have <code>tradition</code> (<code>greek</code>, <code>russian</code> or <code>roman</code>, if it is not in the general calendar), <code>info</code> with the date and place of repose, and <code>life_languages</code>, the languages in which there is a life. Each reading has the name of its service, <code>service_name</code>, and says whose it is in <code>occasion</code>: a saint, a feast, or the day from which the reading was moved. Sunday Gospels at matins have <code>matins_gospel</code>, from 1 to 11.</p>
+<div class="scroll"><table>
+<tr><th>rank</th><th>Service</th></tr>
+<tr><td>0, 1</td><td>No mark in the Typicon</td></tr><tr><td>2</td><td>Six stichera</td></tr><tr><td>3</td><td>Doxology</td></tr><tr><td>4</td><td>Polyeleos</td></tr><tr><td>5</td><td>Vigil</td></tr><tr><td>6 to 8</td><td>Great feast</td></tr>
+</table></div>
+
+<h2 id="month">Reference: a month</h2>
+<pre>GET <a href="/v1/month/2026-12">/v1/month/2026-12</a>
+GET <a href="/v1/month/2026-12?calendar=julian&amp;lang=ru">/v1/month/2026-12?calendar=julian&amp;lang=ru</a></pre>
+<p>For a calendar grid: every day of a month of either calendar, with both dates, the weekday (0 is Sunday), the fasting rule, and the name and rank of the most important commemoration. This is much faster than asking for each day. <code>calendar</code> and <code>lang</code> are as above.</p>
+
+<h2 id="saints">Reference: lives of the saints</h2>
+<pre>GET <a href="/v1/saints/3111">/v1/saints/3111</a>
+GET <a href="/v1/saints/3111?lang=ru">/v1/saints/3111?lang=ru</a></pre>
+<p>The number is the <code>id</code> of a commemoration from <code>/v1/day</code>. Keep it as text, because it can begin with a zero. The answer has the name (<code>name_language</code> tells its language, if there is no name in the one you asked for), the <code>icons</code>, and <code>lives</code>: a list, often empty, where each life has <code>html</code> and sometimes <code>source</code> and <code>translator</code>. Please show these with the text. The HTML has only simple tags and links, so it is safe to insert in a page. <code>life_languages</code> lists the languages that have a life.</p>
+
+<h2 id="paschalion">Reference: paschalion</h2>
+<pre>GET <a href="/v1/paschalion?start=2026">/v1/paschalion?start=2026</a>
+GET <a href="/v1/paschalion?start=2026&amp;stop=2051">/v1/paschalion?start=2026&amp;stop=2051</a></pre>
+<p>Years 34 to 99999, at most 100 at a time; without <code>stop</code>, one year. Here years are plain numbers, without a plus sign or zeros. Each item of <code>years</code> has these fields; every date is given as <code>julian</code> and <code>gregorian</code>, in the same form as above.</p>
+<div class="scroll"><table>
+<tr><th>Field</th><th>Meaning</th></tr>
+<tr><td>year, year_am</td><td>The year AD, and the year from the Creation of the World in which its Pascha falls. (In <code>/v1/day</code>, <code>year_am</code> changes in September.)</td></tr>
+<tr><td>pascha</td><td>Orthodox Pascha, by the Alexandrian paschalion</td></tr>
+<tr><td>feasts</td><td>Sunday of the Publican and Pharisee, Forgiveness Sunday, Palm Sunday, Ascension, Pentecost</td></tr>
+<tr><td>apostles_fast_days</td><td>Length of the Apostles’ Fast in days</td></tr>
+<tr><td>typicon</td><td>As in the table at the back of the Typicon: indiction, solar cycle, concurrent, lunar cycle, foundation, epact and key of boundaries. The epact, despite its name, is the date of the paschal full moon on the Coptic calendar. <code>null</code> before 313.</td></tr>
+<tr><td>astronomical</td><td>The vernal equinox, the first full moon after it, astronomical Easter (the Sunday after that full moon), Gregorian Easter (<code>null</code> before 1583) and the Jewish Passover. From 1923, astronomical Easter also has its date on the Revised Julian (Milanković) calendar. A <code>time</code> is local mean solar time in Jerusalem. <code>null</code> outside 1000 to 3000. Far in the future these times are uncertain, because the rotation of the Earth cannot be predicted exactly.</td></tr>
+</table></div>
+
+<h2 id="scripture">Reference: Scripture</h2>
+<pre>GET <a href="/v1/bible/versions">/v1/bible/versions</a>
+GET <a href="/v1/bible/books?version=en/bible/kjv">/v1/bible/books?version=en/bible/kjv</a>
+GET <a href="/v1/bible/passage?version=cu/bible/elis&amp;book=Lk&amp;reading=6:17-23">/v1/bible/passage?version=cu/bible/elis&amp;book=Lk&amp;reading=6:17-23</a></pre>
+<p>A <code>reading</code> is a chapter (<code>5</code>), a span (<code>6:17-23</code>) or several (<code>2:11-3:2, 5, 13-14</code>), at most 20 chapters. The <code>book</code> and <code>verses</code> of a reading from <code>/v1/day</code> can be passed on as they are. Add <code>numbering=slavonic</code> to such a request: the lectionary counts verses as the Slavonic Bible does, and the Greek Bible and Brenton’s translation number some passages differently. If they do, <code>own_reading</code> has the numbers of that version. In a verse, <code>text</code> is plain text; if the verse has rubrics or italics, <code>runs</code> has it in pieces.</p>
+
+<h2>Errors</h2>
+<p>An error has a 4xx or 5xx status and a body such as <code>{"status": 400, "code": "bad_date", "detail": "There is no such day."}</code>. Use <code>code</code> in programs; the wording of <code>detail</code> may change.</p>
+
+<h2 id="terms">Terms</h2>
+<p>New fields may appear in any answer, so ignore the ones you do not know. A change that would break your page would come as <code>/v2</code>. Please keep to 10 requests a second; faster clients are answered with status 429.</p>
+<p class="legal">The Ponomar API and its calendar script are provided in AS-IS condition. They come with ABSOLUTELY NO WARRANTY, not even the implied warranties of merchantability or fitness for a particular purpose. By using them on your site, you agree that in no event will Ponomar Technologies, Inc. be liable to any party (i) for any direct, indirect, special, punitive or consequential damages (including, but not limited to, damages for loss of business profits, business interruption, loss of programs or information, and the like), or any other damages arising in any way out of the availability, use, reliance on, or inability to use this service even if Ponomar Technologies, Inc., has been advised of the possibility of such damages, and regardless of the form of action, whether in contract, tort, or otherwise; or (ii) for any claim attributable to errors, omissions, or other inaccuracies in, or destructive properties of any information provided by this service or any of its associated documents, diagrams, images, or data. You hereby recognize that there is no agreement, contract, or understanding between you and Ponomar Technologies, Inc., beyond the terms of the <a href="https://www.gnu.org/licenses/fdl-1.2.html">GNU Free Documentation License</a>.</p>
+</main>
+<script async src="calendar.js"></script>
+<script id="example">
+const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+fetch("https://api.ponomar.net/v1/day/today?lang=en&tz=" + encodeURIComponent(tz))
+  .then(r => r.json())
+  .then(day => {
+    const saints = day.commemorations.map(c => c.name).join("; ");
+    const readings = day.readings.map(r => r.display).join("; ");
+    document.getElementById("today").textContent =
+      `${day.date.display.gregorian}. ${saints}. Readings: ${readings}.`;
+  });
+</script>
+<script>document.getElementById("code").textContent = '<div id="today"></div>\n<script>' + document.getElementById("example").textContent + '<\/script>';</script>
+</body>
+</html>
