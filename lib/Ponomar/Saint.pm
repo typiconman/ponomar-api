@@ -258,7 +258,40 @@ sub hasIcons {
 	return 0;
 }
 
+=begin comment
+
+applyRank( $dRank ): removes the readings whose Cmd depends on the rank of the day (e.g., C<< dRank < 7 >>)
+and is false for C<$dRank>. Ponomar calls this once, after all saints of the day are loaded.
+
+=end comment
+
+=cut
+
+sub applyRank {
+	my ($self, $rank) = @_;
+
+	foreach (@{ delete $self->{_rankTests} || [] }) {
+		my ($type, $reading, $test) = @$_;
+		next if $test->($rank);
+		$_->deleteReading($reading) foreach $self->getServices($type);
+	}
+	return 1;
+}
+
 ############################# THE FOLLOWING SUBS ARE PRIVATE ################
+## a Cmd with today's variables, to be evaluated when the rank of the day is known
+sub _rankTest {
+	my ($self, $cmd) = @_;
+	my @today = ($dow, $doy, $nday, $ndayP, $ndayF, $Year);
+
+	$cmd =~ s/$_/\$$_/g foreach (@GLOBALS);
+	return sub {
+		local ($dow, $doy, $nday, $ndayP, $ndayF, $Year) = @today;
+		local $dRank = shift;
+		return eval $cmd;
+	};
+}
+
 sub default {
 	return;
 }
@@ -274,7 +307,11 @@ sub text {
 sub startElement {
 	my( $self, $parseinst, $element, %attrs ) = @_;
 	
-	if ($attrs{Cmd}) {
+	my $rankTest;
+	if ($attrs{Cmd} && $element eq "SCRIPTURE" && $attrs{Cmd} =~ /dRank/) {
+		# the rank of the day is not known until all saints are read: applyRank() decides later
+		$rankTest = $self->_rankTest($attrs{Cmd});
+	} elsif ($attrs{Cmd}) {
 		# remember that in perl, variable names must start with a $
 		# edit the Cmd
 		my $cmd = $attrs{Cmd};
@@ -312,6 +349,7 @@ sub startElement {
 			my $reading = new Ponomar::Reading( %attrs );
 			$reading->setSaint($self->{CId});
 			$reading->setType($type);
+			push @{ $self->{_rankTests} }, [ $self->{_whichService}, $reading, $rankTest ] if $rankTest;
 			### XXX: BAD CODE HERE, THERE SHOULD BE NO NEED FOR THE GREP
 			grep { $_->addReading( $reading ) } $self->getServices($self->{_whichService});
 			last SWITCH;

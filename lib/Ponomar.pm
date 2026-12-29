@@ -271,8 +271,9 @@ sub init {
 	};
 	Carp::croak(__PACKAGE__ . "::init() - Parsing error $@ in file " . findBottomUp($language, $filepath)) if ($@);
 
-	## SET THE DRANK OF THE DAY FOR FASTING PURPOSES
+	## SET THE DRANK OF THE DAY, FOR READINGS THAT DEPEND ON IT AND FOR FASTING
 	local $dRank = max (  map { $_->getKey("Type") } @{ $self->{_saints} });
+	$_->applyRank($dRank) foreach @{ $self->{_saints} };
 	local $src   = "";
 	
 	## READ IN THE FASTING INSTRUCTIONS

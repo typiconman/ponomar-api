@@ -87,7 +87,8 @@ Removes a Reading object C<$reading> from the service.
 
 sub deleteReading {
 	my ($self, $reading) = @_;
-	@{ $self->{_readings} } = grep { $_ != $reading } @{ $self->{_readings} };
+	# this very object: != is overloaded in Ponomar::Reading and does not tell readings apart
+	@{ $self->{_readings} } = grep { Scalar::Util::refaddr($_) != Scalar::Util::refaddr($reading) } @{ $self->{_readings} };
 	return 1;
 }
 

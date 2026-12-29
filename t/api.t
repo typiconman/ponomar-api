@@ -88,6 +88,27 @@ $t->get_ok("/v1/saints/$_")->status_is(404) for 'x', '1.5', '..%2F1';
 	is $h->("one\n\ntwo"), '<p>one</p><p>two</p>', 'blank line';
 }
 
+# on a great feast (rank 7 or 8) that falls on a Sunday, only the Gospel of the feast is read at matins
+{
+	my $matins = sub { join '; ', map { "$_->{book} $_->{verses}" } grep { $_->{service} eq 'matins' } @{ $t->ua->get("/v1/day/$_[0]?calendar=julian&lang=" . ($_[1] // 'en'))->res->json->{readings} } };
+	for my $lang (qw(en ru fr el zh-Hans)) {
+		is $matins->('2031-09-08', $lang), 'Lk 1:39-49, 56', "Nativity of the Theotokos on a Sunday, $lang";
+		is $matins->('2032-02-02', $lang), 'Lk 2:25-32', "Meeting of the Lord on a Sunday, $lang";
+		is $matins->('2033-08-15', $lang), 'Lk 1:39-49, 56', "Dormition on a Sunday, $lang";
+		is $matins->('2029-08-06', $lang), 'Lk 9:28b-36', "Transfiguration on a Sunday, $lang";
+		is $matins->('2033-11-21', $lang), 'Lk 1:39-49, 56', "Entry into the Temple on a Sunday, $lang";
+		is $matins->('2028-12-25', $lang), 'Mt 1:18-25', "Nativity on a Sunday, $lang";
+		is $matins->('2030-03-25', $lang), 'Lk 1:39-49, 56', "Annunciation on a Sunday of Lent, $lang";
+		is $matins->('2029-01-01', $lang), 'Jn 21:1-14', "Circumcision on a Sunday has the Sunday Gospel, $lang";
+	}
+	is $matins->('2058-03-25', $_), 'Mt 21:1-11, 15-17', "Annunciation on Palm Sunday, $_" for qw(en ru);
+	is $matins->('2027-01-01'), 'Jn 10:9-16', 'St Basil on a weekday';
+	is $matins->('2030-05-09'), 'Jn 10:1-9', 'a saint of rank 4 on a weekday';
+	unlike $matins->('2033-05-09'), qr/Jn 10|;/, 'but not on a Sunday';
+	is $matins->('2027-03-29'), 'Mt 28:16-20', 'an ordinary Sunday of Lent has one';
+	is $matins->('2033-08-22'), 'Mt 28:16-20', 'an ordinary Sunday after Pentecost';
+}
+
 # ready-made links, and the calendar for other sites
 $t->get_ok('/v1/day/2026-12-26?lang=ru')->json_hasnt('/commemorations/0/life_url')
   ->json_is('/commemorations/1/life_url' => 'https://ponomar.net/lives.html?id=3111&lang=ru')

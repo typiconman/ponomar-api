@@ -239,6 +239,23 @@ sub known_errors {
 	return ($was, $is);
 }
 
+## When a great feast falls on a Sunday, the old page printed the Gospel of the Sunday at matins, too. Only that
+## of the feast is read. Leaves out the former if the new side has only the latter.
+sub without_sunday_gospel {
+	my ($was, $is) = @_;
+	my $gospel = qr/^matins\x1f(?:Mt\x1f28:16-20|Mk\x1f16:(?:1-8|9-20)|Lk\x1f24:(?:1-12|12-35|36-53)|Jn\x1f(?:20:(?:1-10|11-18|19-31)|21:(?:1-14|15-25)))\x1f/;
+	return @$was unless grep { /^matins\x1f/ } @$is and !grep { /$gospel/ } @$is;
+	return grep { !/$gospel/ } @$was;
+}
+
+## The Apostle James, St. Epiphanius and the Apostle Simon have no readings on a day of rank 5 or more, such as
+## Ascension (dRank < 5 in the data). The old page did not know the rank and printed them.
+sub without_displaced {
+	my ($was, $is) = @_;
+	my %is = map { $_ => 1 } @$is;
+	return grep { $is{$_} || !/^liturgy\x1f(?:Acts\x1f12:1-11|Lk\x1f5:1b-11|Heb\x1f7:26-8:2|Mt\x1f5:14-19|I[ _]Cor\x1f4:9-16|Mt\x1f13:53-58)\x1f/ } @$was;
+}
+
 for my $y (@years) {
 	my @f = ("$tmp/old.$y", "$tmp/new.$y");
 	until (-f $f[0] && -f $f[1]) {
@@ -257,6 +274,8 @@ for my $y (@years) {
 		my @a = split /\x1e/, $a; my @b = split /\x1e/, $b;
 		$total{readings} += @a;
 		$total{empty}++ unless @a;
+		@a = without_sunday_gospel(\@a, \@b) if ($jdn + $n + 1) % 7 == 0 && @a > @b;
+		@a = without_displaced(\@a, \@b) if @a > @b;
 		my %bad;
 		if (@a != @b) { $bad{'number of readings'} = 1 }
 		else {
