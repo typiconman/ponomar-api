@@ -73,6 +73,6 @@ languages other than English, expect differences where the API keeps ranks that 
 
 ## License
 
-The code is under the Artistic License, as perl-ponomar-api was: see [LICENSE](LICENSE). The data is in
+The code is under the MIT License: see [LICENSE](LICENSE). The data is in
 [its own repository](https://github.com/typiconman/ponomar), with its own terms. `public/typicon.woff2` is a part of the
 Ponomar font, under the [SIL Open Font License](licenses/OFL.txt). There is NO WARRANTY of any kind.
