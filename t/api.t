@@ -117,6 +117,10 @@ $t->get_ok('/calendar.js')->status_is(200)->content_type_like(qr/javascript/)->h
 $t->get_ok('/ru')->status_is(200)->content_type_like(qr{text/html})->element_exists('html[lang=ru]');
 $t->get_ok('/typicon.woff2')->status_is(200)->header_is('Access-Control-Allow-Origin' => '*');
 
+# search engines list the guides but not raw JSON
+$t->get_ok($_)->header_is('X-Robots-Tag' => 'noindex', "$_ is not listed") for '/v1/day/2026-12-26', '/v1/month/2026-12', '/v1/saints/3111', '/v1/paschalion?start=2026', '/v1/bible/versions', '/v1/day/x', '/no-such-page', '/openapi.json';
+$t->get_ok($_)->header_is('X-Robots-Tag' => undef, "$_ may be listed") for '/', '/ru', '/calendar.js';
+
 $t->post_ok('/v1/day/today')->status_is(405);
 $t->get_ok('/')->status_is(200);
 $t->get_ok('/openapi.json')->status_is(200);

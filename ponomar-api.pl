@@ -41,6 +41,8 @@ hook after_dispatch => sub ($c) {
 	my $h = $c->res->headers;
 	$h->access_control_allow_origin('*');
 	$h->header('X-Content-Type-Options' => 'nosniff');
+	# Search engines may load the data (the pages on ponomar.net need it) but should not list raw JSON.
+	$h->header('X-Robots-Tag' => 'noindex') if ($h->content_type // '') =~ /json/;
 	$h->remove('Server');
 };
 
